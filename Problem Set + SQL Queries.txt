@@ -1,0 +1,152 @@
+Problem Set + SQL Queries
+
+
+
+🟢 Beginner Level
+
+-- 1. How many customers have exited (churned)?
+
+SELECT COUNT(*) FROM customer_data
+WHERE exited = 'true';
+
+-- 2. What is the average age of customers?
+
+SELECT ROUND(AVG(age),2) AS Avg_age
+FROM customer_data;
+
+-- 3. Find the youngest and oldest customer?
+
+SELECT MIN(age) AS youngest, MAX(age) AS oldest 
+FROM customer_data
+
+--4. How many customers have a balance over ₹1,00,000?
+
+SELECT COUNT(*)
+FROM customer_data
+WHERE balance > 100000;
+
+
+🟡 Intermediate Level:
+
+--1. Average salary by geography?
+
+SELECT geography, ROUND(AVG(estimatedsalary),2) AS Avg_Salary
+FROM customer_data
+GROUP BY geography
+order by Avg_Salary DESC;
+
+
+-- 2. How many customers have both a credit card and are active?
+
+SELECT COUNT(*)
+FROM customer_data
+WHERE hascrcard = 'true' AND isactivemember = 'true';
+
+
+-- 3. Which geography has the highest churn rate?
+
+SELECT geography, COUNT(*) AS Total_customer,
+       SUM(CASE WHEN exited = 'true' THEN 1 ELSE 0 END) AS Churned,
+    ROUND(100*SUM(CASE WHEN exited = 'true' THEN 1 ELSE 0 END)/ COUNT(*),2) AS Churn_Rate
+FROM customer_data
+GROUP BY geography
+Order BY Churn_Rate DESC;
+
+
+-- 4. What is the average balance of customers who exited vs. who stayed?
+
+SELECT exited, ROUND(AVG(balance),2) AS Avg_balance
+FROM customer_data
+GROUP BY exited;
+
+
+-- 5. What’s the total potential loss in salary due to churn?
+
+SELECT SUM(estimatedsalary) AS Potential_loss
+FROM customer_data
+WHERE exited = 'true';
+
+
+
+🔴 Advanced Level: 
+ 
+
+-- 1.  Does the number of products affect churn?
+
+SELECT 
+  NumOfProducts,
+  COUNT(*) AS total_customers,
+  SUM(CASE WHEN Exited THEN 1 ELSE 0 END) AS churned,
+  ROUND(100.0 * SUM(CASE WHEN Exited THEN 1 ELSE 0 END) / COUNT(*), 2) AS churn_rate
+FROM customer_data
+GROUP BY NumOfProducts
+ORDER BY churn_rate DESC;
+
+
+-- 2. What are the top 5 most at-risk segments (based on age, balance, and activity)?
+
+SELECT 
+  age, ROUND(AVG(balance),2) AS Avg_balance, isactivemember AS Active_Member,
+  COUNT(*) AS total_customers,
+  SUM(CASE WHEN Exited THEN 1 ELSE 0 END) AS churned,
+  ROUND(100.0 * SUM(CASE WHEN Exited THEN 1 ELSE 0 END) / COUNT(*), 2) AS churn_rate
+FROM customer_data
+GROUP BY age, Active_Member
+HAVING COUNT(*) >10
+ORDER BY churn_rate DESC
+LIMIT 5;
+
+
+
+-- 3. Top 5 surnames of customers who churned the most?
+
+SELECT Surname, COUNT(*) AS churned_count
+FROM customer_data
+WHERE Exited = TRUE
+GROUP BY Surname
+ORDER BY churned_count DESC
+LIMIT 5;
+
+
+
+-- 4. Compare churn rate by credit score range?
+
+SELECT 
+   (CASE WHEN creditscore < 500 THEN 'Poor'
+        WHEN creditscore BETWEEN 500 AND 650 THEN 'Avarage'
+		WHEN creditscore BETWEEN 650 AND 800 THEN 'Good'
+		ELSE 'Excellent' 
+		END) AS Credit_category, COUNT(*) AS Total,
+		SUM(CASE WHEN exited = 'true' THEN 1 ELSE 0 END) AS Churned,
+   ROUND(100.00 *SUM(CASE WHEN exited = 'true' THEN 1 ELSE 0 END)/ COUNT(*),2) AS Churn_rate
+FROM customer_data
+GROUP BY Credit_category
+ORDER BY Churn_rate DESC;
+
+
+
+-- 5. Which age group has the highest churn rate?
+
+SELECT 
+  CASE 
+    WHEN age < 30 THEN 'Under_30'
+    WHEN age BETWEEN 30 AND 50 THEN '30-50'
+    ELSE 'Above 50'
+  END AS age_group,
+  COUNT(*) AS total,
+  SUM(CASE WHEN Exited THEN 1 ELSE 0 END) AS churned,
+  ROUND(100.0 * SUM(CASE WHEN Exited THEN 1 ELSE 0 END) / COUNT(*), 2) AS churn_rate
+FROM customer_data
+GROUP BY age_group;
+
+
+-- 6. Do active members churn less than inactive ones?
+
+SELECT isactivemember,
+  COUNT(*) AS total,
+  SUM(CASE WHEN Exited THEN 1 ELSE 0 END) AS churned,
+  ROUND(100.0 * SUM(CASE WHEN Exited THEN 1 ELSE 0 END) / COUNT(*), 2) AS churn_rate
+FROM customer_data
+GROUP BY isactivemember;
+
+
